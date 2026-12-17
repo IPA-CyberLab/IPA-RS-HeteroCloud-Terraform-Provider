@@ -58,6 +58,10 @@ type flashServiceModel struct {
 	AllowSameOrganization   types.Bool   `tfsdk:"allow_same_organization"`
 	AllowedDestinationCIDRs types.Set    `tfsdk:"allowed_destination_cidrs"`
 	DeniedDestinationCIDRs  types.Set    `tfsdk:"denied_destination_cidrs"`
+	PublicIngressMode       types.String `tfsdk:"public_ingress_mode"`
+	PublicIngressServiceIDs types.Set    `tfsdk:"public_ingress_service_ids"`
+	PublicEgressMode        types.String `tfsdk:"public_egress_mode"`
+	PublicEgressServiceIDs  types.Set    `tfsdk:"public_egress_service_ids"`
 	Environment             types.Map    `tfsdk:"environment"`
 	Command                 types.List   `tfsdk:"command"`
 	Arguments               types.List   `tfsdk:"arguments"`
@@ -78,6 +82,7 @@ type flashPortModel struct {
 }
 
 type flashSpec struct {
+	PublicPeers         *flashPublicPeers          `json:"public_peers,omitempty"`
 	Region              string                     `json:"region"`
 	Image               string                     `json:"image"`
 	Replicas            int64                      `json:"replicas"`
@@ -158,6 +163,17 @@ func (r *flashServiceResource) Schema(_ context.Context, _ resource.SchemaReques
 	attributes["traffic_mode"] = schema.StringAttribute{MarkdownDescription: "`forwarded` permits placement on private nodes; `direct` places on public nodes without an extra data hop.", Optional: true, Computed: true, Default: stringdefault.StaticString("forwarded"), Validators: []validator.String{stringvalidator.OneOf("forwarded", "direct")}}
 	attributes["allowed_source_cidrs"] = schema.SetAttribute{MarkdownDescription: "Ingress allowlist. Empty permits every source not denied.", Optional: true, ElementType: types.StringType}
 	attributes["denied_source_cidrs"] = schema.SetAttribute{MarkdownDescription: "Ingress denylist, evaluated before the allowlist.", Optional: true, ElementType: types.StringType}
+	for _, direction := range []string{"ingress", "egress"} {
+		attributes["public_"+direction+"_mode"] = schema.StringAttribute{
+			MarkdownDescription: "Public Flash TCP/UDP peers. Both endpoints must opt in.",
+			Optional:            true, Computed: true, Default: stringdefault.StaticString("disabled"),
+			Validators: []validator.String{stringvalidator.OneOf("disabled", "same_organization", "selected", "all")},
+		}
+		attributes["public_"+direction+"_service_ids"] = schema.SetAttribute{
+			MarkdownDescription: "Flash service UUIDs for selected mode (1 to 64).",
+			Optional:            true, ElementType: types.StringType,
+		}
+	}
 	attributes["egress_mode"] = schema.StringAttribute{MarkdownDescription: "Outbound policy: `disabled`, `restricted`, or `internet`. Private infrastructure ranges remain denied.", Optional: true, Computed: true, Default: stringdefault.StaticString("internet"), Validators: []validator.String{stringvalidator.OneOf("disabled", "restricted", "internet")}}
 	attributes["allow_same_organization"] = schema.BoolAttribute{MarkdownDescription: "Permit egress to other Flash services in the same organization.", Optional: true, Computed: true, Default: booldefault.StaticBool(false)}
 	attributes["allowed_destination_cidrs"] = schema.SetAttribute{MarkdownDescription: "Destinations permitted when egress_mode is `restricted`.", Optional: true, ElementType: types.StringType}
@@ -289,6 +305,7 @@ func flashSpecFromModel(ctx context.Context, model flashServiceModel, diagnostic
 		diagnostics.AddError("Invalid Flash metadata_json", err.Error())
 	}
 	return flashSpec{
+		PublicPeers: publicPeersFromModel(ctx, model, diagnostics),
 		Autoscaling: flashAutoscalingFromModel(model.Autoscaling),
 		Region:      model.Region.ValueString(), Image: model.Image.ValueString(), Replicas: model.Replicas.ValueInt64(),
 		CPUMillis: model.CPUMillis.ValueInt64(), MemoryMiB: model.MemoryMiB.ValueInt64(),
@@ -365,6 +382,7 @@ func setFlashState(ctx context.Context, model *flashServiceModel, service *clien
 	model.AllowedSourceCIDRs = setFromStrings(ctx, model.AllowedSourceCIDRs, spec.Exposure.AllowedSourceCIDRs, diagnostics)
 	model.DeniedSourceCIDRs = setFromStrings(ctx, model.DeniedSourceCIDRs, spec.Exposure.DeniedSourceCIDRs, diagnostics)
 	model.EgressMode = types.StringValue(spec.Egress.Mode)
+	setPublicPeers(ctx, model, spec.PublicPeers, diagnostics)
 	model.AllowSameOrganization = types.BoolValue(spec.Egress.AllowSameOrganization)
 	model.AllowedDestinationCIDRs = setFromStrings(ctx, model.AllowedDestinationCIDRs, spec.Egress.AllowedDestinationCIDRs, diagnostics)
 	model.DeniedDestinationCIDRs = setFromStrings(ctx, model.DeniedDestinationCIDRs, spec.Egress.DeniedDestinationCIDRs, diagnostics)

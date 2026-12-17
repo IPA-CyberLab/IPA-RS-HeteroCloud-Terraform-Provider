@@ -124,3 +124,25 @@ Import an existing service by service UUID:
 ```sh
 terraform import heterocloud_flash_service.game SERVICE_UUID
 ```
+
+## Public Flash peers
+
+Both services must opt in. On a client with outbound traffic enabled, select
+the published service. On the server, allow clients from the same organization.
+
+```hcl
+# Client
+public_egress_mode        = "selected"
+public_egress_service_ids = [heterocloud_flash_service.game.id]
+
+# Server (in the game resource)
+public_ingress_mode = "same_organization"
+```
+
+Both modes default to `disabled`. Choose `same_organization`, `all` (including other
+organizations in the cluster), or `selected` with 1–64 UUIDs in
+`public_ingress_service_ids` or `public_egress_service_ids`. Use the service instance
+ID. Avoid circular Terraform references by configuring one direction first.
+Ingress applies to the published TCP/UDP ports on public `ip` or `load_balancer`
+services. Web endpoints continue through their gateway. These grants are additive
+to VPC and Internet rules. Remove the IDs and set the mode to `disabled` to revoke.

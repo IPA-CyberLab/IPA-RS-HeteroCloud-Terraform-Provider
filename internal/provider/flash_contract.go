@@ -55,6 +55,7 @@ func flashEndpointMode(value types.String) string {
 }
 
 func validateFlashContract(model flashServiceModel, diagnostics *diag.Diagnostics) {
+	validatePublicPeers(model, diagnostics)
 	endpointMode := model.EndpointMode.ValueString()
 	if endpointMode == "load_balancer" || endpointMode == "web" {
 		for name, value := range map[string]types.String{"exposure_type": model.ExposureType, "traffic_mode": model.TrafficMode} {
