@@ -1,5 +1,8 @@
 version: 2
 
+# Keep Terraform package and binary names independent of the GitHub repository.
+project_name: terraform-provider-heterocloud
+
 before:
   hooks:
     - go mod tidy

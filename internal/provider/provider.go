@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IPA-CyberLab/terraform-provider-heterocloud/internal/client"
+	"github.com/IPA-CyberLab/IPA-RS-HeteroCloud-Terraform-Provider/internal/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"

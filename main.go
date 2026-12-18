@@ -5,7 +5,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/IPA-CyberLab/terraform-provider-heterocloud/internal/provider"
+	"github.com/IPA-CyberLab/IPA-RS-HeteroCloud-Terraform-Provider/internal/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 )
 

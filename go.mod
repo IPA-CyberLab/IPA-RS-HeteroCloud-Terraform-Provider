@@ -1,4 +1,4 @@
-module github.com/IPA-CyberLab/terraform-provider-heterocloud
+module github.com/IPA-CyberLab/IPA-RS-HeteroCloud-Terraform-Provider
 
 go 1.25.0
 

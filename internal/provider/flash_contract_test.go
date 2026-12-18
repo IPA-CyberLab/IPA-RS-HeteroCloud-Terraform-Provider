@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/IPA-CyberLab/terraform-provider-heterocloud/internal/client"
+	"github.com/IPA-CyberLab/IPA-RS-HeteroCloud-Terraform-Provider/internal/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"

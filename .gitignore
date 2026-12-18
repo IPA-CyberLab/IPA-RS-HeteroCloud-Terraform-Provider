@@ -3,6 +3,8 @@
 *.tfstate.*
 *.tfplan
 terraform-provider-heterocloud
+/IPA-RS-HeteroCloud-Terraform-Provider
+/IPA-RS-HeteroCloud-Terraform-Provider.exe
 dist/
 
 # Private deployment inputs
